@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: transaction-service
+
+server:
+  port: 9081
+
+kafka:
+  applicationId: ${spring.application.name}
+  bootstrapServers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  schemaRegistry:
+    url: ${KAFKA_SCHEMA_REGISTRY_URL:http://localhost:8081}
+    apiKey: ${KAFKA_SCHEMA_REGISTRY_API_KEY:}
+    apiSecret: ${KAFKA_SCHEMA_REGISTRY_API_SECRET:}
+  security:
+    protocol: ${KAFKA_SECURITY_PROTOCOL:SASL_SSL}
+    mechanism: ${KAFKA_SECURITY_MECHANISM:PLAIN}
+    apiKey: ${KAFKA_API_KEY:}
+    apiSecret: ${KAFKA_API_SECRET:}
+  settings:
+    producerAcksDefault: ${KAFKA_PRODUCER_ACKS:all}
+    compressionType: ${KAFKA_COMPRESSION_TYPE:lz4}
+    autoRegisterSchemas: ${KAFKA_AUTO_REGISTER_SCHEMAS:false}

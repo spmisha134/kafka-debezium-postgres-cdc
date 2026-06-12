@@ -1,0 +1,16 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "plugin.name": "pgoutput",
+  "database.hostname": "postgres",
+  "database.port": "5432",
+  "database.user": "debezium",
+  "database.password": "debezium",
+  "database.dbname": "transaction_audit",
+  "topic.prefix": "cdc",
+  "slot.name": "transaction_audit_cdc_slot",
+  "publication.name": "transaction_audit_publication",
+  "publication.autocreate.mode": "disabled",
+  "table.include.list": "public.transaction_audit",
+  "tombstones.on.delete": "false",
+  "decimal.handling.mode": "string"
+}

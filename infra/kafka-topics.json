@@ -1,0 +1,39 @@
+{
+  "topics": [{
+      "name": "transaction.audit.events.v1",
+      "partitions": 3,
+      "config": {
+        "cleanup.policy": "delete",
+        "retention.ms": "604800000",
+        "retention.bytes": "-1"
+      }
+    },
+    {
+      "name": "cdc.public.transaction_audit",
+      "partitions": 3,
+      "config": {
+        "cleanup.policy": "delete",
+        "retention.ms": "604800000",
+        "retention.bytes": "-1"
+      }
+    },
+    {
+      "name": "transaction.analytics.events.v1",
+      "partitions": 3,
+      "config": {
+        "cleanup.policy": "delete",
+        "retention.ms": "604800000",
+        "retention.bytes": "-1"
+      }
+    },
+    {
+      "name": "transaction.analytics.summary.v1",
+      "partitions": 3,
+      "config": {
+        "cleanup.policy": "compact,delete",
+        "retention.ms": "2592000000",
+        "retention.bytes": "-1"
+      }
+    }
+  ]
+}

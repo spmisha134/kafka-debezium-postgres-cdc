@@ -1,0 +1,87 @@
+# Kafka Debezium Postgres CDC Demo
+
+Local end-to-end change data capture demo built with Spring Boot, Kafka, Schema Registry, Postgres logical replication, Debezium, and Redpanda Console.
+
+## Architecture
+
+```text
+HTTP client
+  -> transaction-service
+  -> Kafka topic: transaction.audit.events.v1
+  -> transaction-audit-service
+  -> Postgres table: transaction_audit
+  -> Debezium PostgreSQL connector
+  -> Kafka topic: cdc.public.transaction_audit
+  -> Redpanda Console
+```
+
+## What Is Included
+
+- `transaction-service`: HTTP API that accepts transaction events and publishes them to Kafka.
+- `transaction-audit-service`: Kafka consumer that persists transaction audit records to Postgres.
+- `infra`: Docker Compose stack for Postgres, Kafka, Schema Registry, Kafka Connect with Debezium, and Redpanda Console.
+- `scripts`: local workflow scripts for startup and CDC verification.
+
+## Prerequisites
+
+- Docker with Docker Compose
+- Java 25
+- Bash and curl
+
+## Quick Start
+
+Start the local infrastructure:
+
+```bash
+./scripts/start-infra.sh
+```
+
+In a second terminal, start the audit consumer:
+
+```bash
+./scripts/run-audit-service.sh
+```
+
+In a third terminal, start the transaction API:
+
+```bash
+./scripts/run-transaction-service.sh
+```
+
+Generate demo transactions and verify they appear in the CDC topic:
+
+```bash
+./scripts/produce-cdc-demo.sh
+```
+
+Useful local endpoints:
+
+- Transaction API: `http://localhost:9081/api/transactions`
+- Schema Registry: `http://localhost:8081`
+- Kafka Connect: `http://localhost:8083`
+- Redpanda Console: `http://localhost:8993`
+
+## Security Notes
+
+This repository is configured for local development only. The checked-in credentials are non-secret Docker demo defaults such as `postgres/postgres` and `debezium/debezium`.
+
+Do not commit real `.env` files, cloud API keys, Kafka credentials, private keys, database dumps, or production config. Use `.env.example` as the public template.
+
+## Verification
+
+The CDC demo script posts unique transaction events through the API, waits for Debezium to publish them to `cdc.public.transaction_audit`, and prints matching CDC messages.
+
+Manual CDC inspection:
+
+```bash
+docker compose -f infra/docker-compose.yaml exec broker kafka-console-consumer \
+  --bootstrap-server broker:29092 \
+  --topic cdc.public.transaction_audit \
+  --from-beginning \
+  --timeout-ms 10000
+```
+
+## Project Documentation
+
+- [Infrastructure README](infra/README.md)
+- [Transaction Service README](transaction-service/README.md)

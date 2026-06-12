@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/transaction_audit
+    username: postgres
+    password: postgres
+  flyway:
+    url: jdbc:postgresql://localhost:5432/transaction_audit
+    user: postgres
+    password: postgres
+
+kafka:
+  bootstrapServers: localhost:9092
+  schemaRegistry:
+    url: http://localhost:8081
+    apiKey:
+    apiSecret:
+  security:
+    apiKey:
+    apiSecret:

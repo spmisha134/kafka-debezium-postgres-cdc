@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: transaction-audit-service
+  datasource:
+    name: transaction_audit
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${spring.datasource.name}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  flyway:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${spring.datasource.name}
+    user: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    lock-retry-count: 180
+  jpa:
+    open-in-view: false
+
+server:
+  port: 8080
+
+kafka:
+  applicationId: ${spring.application.name}
+  bootstrapServers: ${KAFKA_BOOTSTRAP_SERVERS:${spring.kafka.bootstrap-servers:localhost:9092}}
+  schemaRegistry:
+    url: ${KAFKA_SCHEMA_REGISTRY_URL:http://localhost:8081}
+    apiKey: ${KAFKA_SCHEMA_REGISTRY_API_KEY:}
+    apiSecret: ${KAFKA_SCHEMA_REGISTRY_API_SECRET:}
+  security:
+    protocol: ${KAFKA_SECURITY_PROTOCOL:SASL_SSL}
+    mechanism: ${KAFKA_SECURITY_MECHANISM:PLAIN}
+    apiKey: ${KAFKA_API_KEY:}
+    apiSecret: ${KAFKA_API_SECRET:}
+  settings:
+    autoOffsetResetDefault: ${KAFKA_AUTO_OFFSET_RESET:earliest}
+  topics:
+    auditEvents: transaction.audit.events.v1
+    groupId: transaction-audit-service-v1
+    partitions: 3
+    replicas: 1
+    retentionMs: 604800000

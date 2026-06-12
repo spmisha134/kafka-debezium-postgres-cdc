@@ -1,0 +1,25 @@
+# Build output
+target/
+build/
+out/
+
+# Local runtime data
+*.log
+*.pid
+.run/
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+application-*.local.yaml
+application-*.local.yml
+
+# Maven wrapper/runtime caches
+.mvn/wrapper/maven-wrapper.jar
+
