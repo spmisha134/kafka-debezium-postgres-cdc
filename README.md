@@ -61,6 +61,63 @@ Useful local endpoints:
 - Kafka Connect: `http://localhost:8083`
 - Redpanda Console: `http://localhost:8993`
 
+## Bulk Snapshot Test With 2 Million Rows
+
+Use this flow when you want Debezium to snapshot a preloaded `transaction_audit` table.
+The table and CDC publication are owned by `transaction-audit-service` Flyway migrations, so do not create them manually in Postgres.
+
+For a clean run, remove the existing Docker Compose state:
+
+```bash
+docker compose -f infra/docker-compose.yaml down -v
+```
+
+Start only Postgres:
+
+```bash
+docker compose -f infra/docker-compose.yaml up -d --wait postgres
+```
+
+Run the audit service long enough for Flyway to create `transaction_audit` and `transaction_audit_publication`:
+
+```bash
+./scripts/run-audit-service.sh
+```
+
+After the logs show Flyway applied both migrations, stop the audit service with `Ctrl+C`.
+
+Insert 2 million rows:
+
+```bash
+ROW_COUNT=2000000 ./scripts/populate-transaction-audit.sh --truncate
+```
+
+The script verifies that Flyway already created the table and publication before loading data. It then truncates the table and inserts generated rows.
+
+Start the full Kafka, Schema Registry, Debezium Connect, connector registration, and Redpanda Console stack:
+
+```bash
+docker compose -f infra/docker-compose.yaml up -d --wait
+```
+
+Check the connector:
+
+```bash
+curl -fsS http://localhost:8083/connectors/transaction-audit-postgres-cdc/status
+```
+
+Inspect the CDC topic:
+
+```bash
+docker compose -f infra/docker-compose.yaml exec broker kafka-console-consumer \
+  --bootstrap-server broker:29092 \
+  --topic cdc.public.transaction_audit \
+  --from-beginning \
+  --max-messages 1
+```
+
+The CDC value is Debezium's JSON change-event envelope. With the local connector config it is payload-only JSON, not Kafka Connect's extra `{"schema": ..., "payload": ...}` wrapper.
+
 ## Security Notes
 
 This repository is configured for local development only. The checked-in credentials are non-secret Docker demo defaults such as `postgres/postgres` and `debezium/debezium`.
