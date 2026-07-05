@@ -118,7 +118,7 @@ services:
       start_period: 30s
 
   debezium-register-transaction-audit-connector:
-    image: curlimages/curl:8.16.0
+    image: curlimages/curl:8.21.0
     depends_on:
       debezium-connect:
         condition: service_healthy
