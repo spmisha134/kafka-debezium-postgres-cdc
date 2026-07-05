@@ -26,7 +26,7 @@ services:
       start_period: 10s
 
   zookeeper:
-    image: confluentinc/cp-zookeeper:7.8.8
+    image: confluentinc/cp-zookeeper:7.9.1
     hostname: zookeeper
     restart: unless-stopped
     ports:
