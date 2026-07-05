@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  transaction-service:
+    name: Transaction Service
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Sources
+        uses: actions/checkout@v6
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 25
+          cache: maven
+
+      - name: Test
+        working-directory: transaction-service
+        run: ./mvnw test
+
+      - name: Package
+        working-directory: transaction-service
+        run: ./mvnw -DskipTests package
+
+      - name: Upload test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: transaction-service-test-reports
+          path: transaction-service/target/surefire-reports
+
+  transaction-audit-service:
+    name: Transaction Audit Service
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Sources
+        uses: actions/checkout@v6
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 25
+          cache: maven
+
+      - name: Test
+        working-directory: transaction-audit-service
+        run: ./mvnw test
+
+      - name: Package
+        working-directory: transaction-audit-service
+        run: ./mvnw -DskipTests package
+
+      - name: Upload test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: transaction-audit-service-test-reports
+          path: transaction-audit-service/target/surefire-reports
+
+  infrastructure:
+    name: Infrastructure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Sources
+        uses: actions/checkout@v6
+
+      - name: Validate Compose file
+        run: docker compose -f infra/docker-compose.yaml config
