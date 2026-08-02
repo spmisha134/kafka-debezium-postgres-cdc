@@ -11,9 +11,11 @@ import org.apache.kafka.common.serialization.Serializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.KafkaProducerException;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.concurrent.ExecutionException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -39,7 +41,7 @@ class KafkaTransactionEventPublisherTest {
             Instant.parse("2026-05-25T10:15:30Z")
         );
 
-        TransactionEvent<UserTransactionEvent> publishedEvent = publisher.publish(event);
+        TransactionEvent<UserTransactionEvent> publishedEvent = publisher.publish(event).join();
 
         assertThat(publishedEvent).isSameAs(event);
         assertThat(producer.history()).hasSize(1);
@@ -51,6 +53,32 @@ class KafkaTransactionEventPublisherTest {
         assertThat(headerValue(record, TransactionEventHeaders.EVENT_ID)).isEqualTo(event.metadata().eventId());
         assertThat(headerValue(record, TransactionEventHeaders.EVENT_TIME)).isEqualTo("2026-05-25T10:15:30Z");
         assertThat(headerValue(record, TransactionEventHeaders.INGESTED_AT)).isEqualTo(event.metadata().ingestedAt().toString());
+    }
+
+    @Test
+    void completesExceptionallyWhenKafkaRejectsTheSend() {
+        MockProducer<String, Object> failingProducer = new MockProducer<>(
+            false,
+            null,
+            new StringSerializer(),
+            new NoOpObjectSerializer()
+        );
+        KafkaTransactionEventPublisher failingPublisher = new KafkaTransactionEventPublisher(
+            new KafkaTemplate<>(() -> failingProducer),
+            new TransactionEventKeyResolver(),
+            new TransactionEventTopicResolver()
+        );
+        TransactionEvent<UserTransactionEvent> event = TransactionEvent.of(
+            userTransactionEvent(),
+            Instant.parse("2026-05-25T10:15:30Z")
+        );
+        var publication = failingPublisher.publish(event);
+        failingProducer.errorNext(new IllegalStateException("broker unavailable"));
+
+        assertThat(publication)
+            .failsWithin(java.time.Duration.ofSeconds(1))
+            .withThrowableOfType(ExecutionException.class)
+            .withCauseInstanceOf(KafkaProducerException.class);
     }
 
     private String headerValue(ProducerRecord<String, Object> record, String headerName) {

@@ -3,6 +3,7 @@ package com.solly.transaction.service.service;
 import com.solly.transaction.service.mapper.TransactionEventMapper;
 import com.solly.transaction.service.messaging.publisher.TransactionEventPublisher;
 import com.solly.transaction.service.model.dto.CreateTransactionRequest;
+import com.solly.transaction.service.model.dto.CreateTransactionResponse;
 import com.solly.transaction.service.model.event.TransactionEvent;
 import com.solly.transaction.service.model.event.TransactionEventType;
 import com.solly.transaction.service.model.event.TransactionStatus;
@@ -10,6 +11,7 @@ import com.solly.transaction.service.model.event.UserTransactionEvent;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -23,11 +25,11 @@ class TransactionServiceTest {
     void mapsRequestAndPublishesEvent() {
         CreateTransactionRequest request = request();
 
-        TransactionEvent<UserTransactionEvent> event = service.createTransaction(request);
+        CreateTransactionResponse response = service.createTransaction(request).join();
 
-        assertThat(event).isSameAs(publisher.publishedEvent);
-        assertThat(event.payload().transactionId()).isEqualTo("txn_10001");
-        assertThat(event.metadata().eventTime()).isEqualTo(request.eventTime());
+        assertThat(response.transactionId()).isEqualTo("txn_10001");
+        assertThat(response.eventTime()).isEqualTo(request.eventTime());
+        assertThat(publisher.publishedEvent.payload().transactionId()).isEqualTo("txn_10001");
     }
 
     private CreateTransactionRequest request() {
@@ -48,12 +50,13 @@ class TransactionServiceTest {
 
     private static class RecordingTransactionEventPublisher implements TransactionEventPublisher {
 
-        private TransactionEvent<?> publishedEvent;
+        private TransactionEvent<UserTransactionEvent> publishedEvent;
 
         @Override
-        public <T> TransactionEvent<T> publish(TransactionEvent<T> event) {
-            this.publishedEvent = event;
-            return event;
+        @SuppressWarnings("unchecked")
+        public <T> CompletableFuture<TransactionEvent<T>> publish(TransactionEvent<T> event) {
+            this.publishedEvent = (TransactionEvent<UserTransactionEvent>) event;
+            return CompletableFuture.completedFuture(event);
         }
     }
 }

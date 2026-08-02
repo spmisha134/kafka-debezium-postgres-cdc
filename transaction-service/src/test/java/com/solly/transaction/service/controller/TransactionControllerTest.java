@@ -5,9 +5,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.solly.transaction.service.mapper.TransactionEventMapper;
 import com.solly.transaction.service.model.dto.CreateTransactionRequest;
-import com.solly.transaction.service.model.dto.CreateTransactionResponse;
 import com.solly.transaction.service.model.event.TransactionEvent;
-import com.solly.transaction.service.model.event.TransactionEventMetadata;
 import com.solly.transaction.service.model.event.TransactionEventType;
 import com.solly.transaction.service.model.event.TransactionStatus;
 import com.solly.transaction.service.model.event.UserTransactionEvent;
@@ -21,9 +19,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Instant;
+import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,7 +43,7 @@ class TransactionControllerTest {
         validator.afterPropertiesSet();
 
         mockMvc = MockMvcBuilders
-            .standaloneSetup(new TransactionController(transactionService, transactionEventMapper))
+            .standaloneSetup(new TransactionController(transactionService))
             .setValidator(validator)
             .build();
     }
@@ -52,11 +52,13 @@ class TransactionControllerTest {
     void acceptsValidCreateTransactionRequest() throws Exception {
         CreateTransactionRequest request = request(1299, 12);
 
-        mockMvc.perform(
+        var result = mockMvc.perform(
                 post("/api/transactions")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(request))
-            )
+            ).andReturn();
+
+        mockMvc.perform(asyncDispatch(result))
             .andExpect(status().isAccepted())
             .andExpect(jsonPath("$.eventId").isNotEmpty())
             .andExpect(jsonPath("$.transactionId").value("txn_10001"))
@@ -103,9 +105,9 @@ class TransactionControllerTest {
 
         @Override
         @SuppressWarnings("unchecked")
-        public <T> TransactionEvent<T> publish(TransactionEvent<T> event) {
+        public <T> CompletableFuture<TransactionEvent<T>> publish(TransactionEvent<T> event) {
             this.publishedEvent = (TransactionEvent<UserTransactionEvent>) event;
-            return event;
+            return CompletableFuture.completedFuture(event);
         }
     }
 }

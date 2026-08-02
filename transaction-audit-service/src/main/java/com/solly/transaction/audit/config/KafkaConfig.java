@@ -28,8 +28,6 @@ public class KafkaConfig {
         properties.put(CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG, kafkaProperties.bootstrapServers());
         properties.put(AbstractKafkaSchemaSerDeConfig.SCHEMA_REGISTRY_URL_CONFIG, kafkaProperties.schemaRegistry().url());
         properties.put(AbstractKafkaSchemaSerDeConfig.AUTO_REGISTER_SCHEMAS, false);
-        properties.put(AbstractKafkaSchemaSerDeConfig.USE_LATEST_VERSION, true);
-        properties.put(AbstractKafkaSchemaSerDeConfig.LATEST_COMPATIBILITY_STRICT, false);
 
         if (hasText(kafkaProperties.schemaRegistry().apiKey()) && hasText(kafkaProperties.schemaRegistry().apiSecret())) {
             properties.put(AbstractKafkaSchemaSerDeConfig.BASIC_AUTH_CREDENTIALS_SOURCE, "USER_INFO");
@@ -57,7 +55,9 @@ public class KafkaConfig {
 
     public Map<String, Object> consumerProperties() {
         Map<String, Object> properties = commonProperties();
+        properties.put(ConsumerConfig.CLIENT_ID_CONFIG, kafkaProperties.applicationId());
         properties.put(ConsumerConfig.GROUP_ID_CONFIG, kafkaProperties.topics().groupId());
+        properties.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
         properties.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, kafkaProperties.settings().autoOffsetResetDefault());
         properties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         properties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, KafkaJsonSchemaDeserializer.class);

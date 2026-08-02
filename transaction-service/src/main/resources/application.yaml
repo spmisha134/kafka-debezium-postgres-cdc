@@ -18,6 +18,5 @@ kafka:
     apiKey: ${KAFKA_API_KEY:}
     apiSecret: ${KAFKA_API_SECRET:}
   settings:
-    producerAcksDefault: ${KAFKA_PRODUCER_ACKS:all}
     compressionType: ${KAFKA_COMPRESSION_TYPE:lz4}
     autoRegisterSchemas: ${KAFKA_AUTO_REGISTER_SCHEMAS:false}

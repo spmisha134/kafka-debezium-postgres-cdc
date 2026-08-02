@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 public class KafkaTransactionEventPublisher implements TransactionEventPublisher {
@@ -26,7 +27,7 @@ public class KafkaTransactionEventPublisher implements TransactionEventPublisher
     }
 
     @Override
-    public <T> TransactionEvent<T> publish(TransactionEvent<T> event) {
+    public <T> CompletableFuture<TransactionEvent<T>> publish(TransactionEvent<T> event) {
         ProducerRecord<String, Object> record = new ProducerRecord<>(
             topicResolver.resolveTopic(event.payload()),
             keyResolver.resolveKey(event.payload()),
@@ -36,8 +37,7 @@ public class KafkaTransactionEventPublisher implements TransactionEventPublisher
         addHeader(record, TransactionEventHeaders.EVENT_TIME, event.metadata().eventTime());
         addHeader(record, TransactionEventHeaders.INGESTED_AT, event.metadata().ingestedAt());
 
-        kafkaTemplate.send(record);
-        return event;
+        return kafkaTemplate.send(record).thenApply(sendResult -> event);
     }
 
     private void addHeader(ProducerRecord<String, Object> record, String key, Instant value) {

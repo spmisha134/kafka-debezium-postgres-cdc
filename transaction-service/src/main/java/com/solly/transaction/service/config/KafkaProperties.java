@@ -14,7 +14,7 @@ public record KafkaProperties(
     public KafkaProperties {
         schemaRegistry = schemaRegistry != null ? schemaRegistry : new SchemaRegistry(null, null, null);
         security = security != null ? security : new Security(null, null, null, null);
-        settings = settings != null ? settings : new Settings("all", "lz4", false);
+        settings = settings != null ? settings : new Settings("lz4", false);
     }
 
     public record SchemaRegistry(
@@ -33,7 +33,6 @@ public record KafkaProperties(
     }
 
     public record Settings(
-        String producerAcksDefault,
         String compressionType,
         boolean autoRegisterSchemas
     ) {

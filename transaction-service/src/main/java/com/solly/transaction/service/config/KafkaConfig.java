@@ -24,7 +24,9 @@ public class KafkaConfig {
 
     public Map<String, Object> producerProperties() {
         Map<String, Object> properties = commonProperties();
-        properties.put(ProducerConfig.ACKS_CONFIG, kafkaProperties.settings().producerAcksDefault());
+        properties.put(ProducerConfig.CLIENT_ID_CONFIG, kafkaProperties.applicationId());
+        properties.put(ProducerConfig.ACKS_CONFIG, "all");
+        properties.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
         properties.put(ProducerConfig.COMPRESSION_TYPE_CONFIG, kafkaProperties.settings().compressionType());
         properties.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         properties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, KafkaJsonSchemaSerializer.class);
@@ -36,8 +38,6 @@ public class KafkaConfig {
         properties.put(CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG, kafkaProperties.bootstrapServers());
         properties.put(AbstractKafkaSchemaSerDeConfig.SCHEMA_REGISTRY_URL_CONFIG, kafkaProperties.schemaRegistry().url());
         properties.put(AbstractKafkaSchemaSerDeConfig.AUTO_REGISTER_SCHEMAS, kafkaProperties.settings().autoRegisterSchemas());
-        properties.put(AbstractKafkaSchemaSerDeConfig.USE_LATEST_VERSION, true);
-        properties.put(AbstractKafkaSchemaSerDeConfig.LATEST_COMPATIBILITY_STRICT, false);
         properties.put(KafkaJsonSchemaSerializerConfig.WRITE_DATES_AS_ISO8601, true);
         properties.put(KafkaJsonSchemaSerializerConfig.ONEOF_FOR_NULLABLES, true);
 

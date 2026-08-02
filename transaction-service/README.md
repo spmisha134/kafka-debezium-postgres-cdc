@@ -138,7 +138,8 @@ Default configuration lives in `src/main/resources/application.yaml`.
 | `KAFKA_SECURITY_MECHANISM` | `PLAIN` | Kafka SASL mechanism used when Kafka API credentials are set |
 | `KAFKA_API_KEY` | empty | Kafka API key for SASL authentication |
 | `KAFKA_API_SECRET` | empty | Kafka API secret for SASL authentication |
-| `KAFKA_PRODUCER_ACKS` | `all` | Producer acknowledgement mode |
+
+The producer always uses `acks=all` with idempotence enabled. These guarantees are not runtime-tunable because weaker acknowledgements can make the HTTP API report success before a durable Kafka write.
 
 When `KAFKA_API_KEY` and `KAFKA_API_SECRET` are set, producer properties are configured for `SASL_SSL` with `PLAIN` authentication.
 

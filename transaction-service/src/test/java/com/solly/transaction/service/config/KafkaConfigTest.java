@@ -26,7 +26,6 @@ class KafkaConfigTest {
             "kafka.applicationId=transaction-service",
             "kafka.bootstrapServers=localhost:9092",
             "kafka.schemaRegistry.url=http://localhost:8081",
-            "kafka.settings.producerAcksDefault=all",
             "kafka.settings.compressionType=lz4",
             "kafka.settings.autoRegisterSchemas=false"
         );
@@ -54,7 +53,7 @@ class KafkaConfigTest {
                 "localhost:9092",
                 new KafkaProperties.SchemaRegistry("http://localhost:8081", null, null),
                 new KafkaProperties.Security("SASL_SSL", "PLAIN", null, null),
-                new KafkaProperties.Settings("all", "lz4", false)
+                new KafkaProperties.Settings("lz4", false)
             )
         );
 
@@ -64,11 +63,11 @@ class KafkaConfigTest {
             .containsEntry(CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
             .containsEntry(AbstractKafkaSchemaSerDeConfig.SCHEMA_REGISTRY_URL_CONFIG, "http://localhost:8081")
             .containsEntry(AbstractKafkaSchemaSerDeConfig.AUTO_REGISTER_SCHEMAS, false)
-            .containsEntry(AbstractKafkaSchemaSerDeConfig.USE_LATEST_VERSION, true)
-            .containsEntry(AbstractKafkaSchemaSerDeConfig.LATEST_COMPATIBILITY_STRICT, false)
             .containsEntry(KafkaJsonSchemaSerializerConfig.WRITE_DATES_AS_ISO8601, true)
             .containsEntry(KafkaJsonSchemaSerializerConfig.ONEOF_FOR_NULLABLES, true)
             .containsEntry(ProducerConfig.ACKS_CONFIG, "all")
+            .containsEntry(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true)
+            .containsEntry(ProducerConfig.CLIENT_ID_CONFIG, "transaction-service")
             .containsEntry(ProducerConfig.COMPRESSION_TYPE_CONFIG, "lz4")
             .containsEntry(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
             .containsEntry(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, KafkaJsonSchemaSerializer.class);
@@ -82,7 +81,7 @@ class KafkaConfigTest {
                 "broker:9092",
                 new KafkaProperties.SchemaRegistry("https://schema-registry", "schema-key", "schema-secret"),
                 new KafkaProperties.Security("SASL_SSL", "PLAIN", "kafka-key", "kafka-secret"),
-                new KafkaProperties.Settings("1", "gzip", true)
+                new KafkaProperties.Settings("gzip", true)
             )
         );
 
@@ -94,7 +93,7 @@ class KafkaConfigTest {
             .containsEntry(AbstractKafkaSchemaSerDeConfig.USER_INFO_CONFIG, "schema-key:schema-secret")
             .containsEntry(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG, "SASL_SSL")
             .containsEntry(SaslConfigs.SASL_MECHANISM, "PLAIN")
-            .containsEntry(ProducerConfig.ACKS_CONFIG, "1")
+            .containsEntry(ProducerConfig.ACKS_CONFIG, "all")
             .containsEntry(ProducerConfig.COMPRESSION_TYPE_CONFIG, "gzip");
         assertThat(properties.get(SaslConfigs.SASL_JAAS_CONFIG).toString())
             .contains("username=\"kafka-key\"")
@@ -109,7 +108,7 @@ class KafkaConfigTest {
                 "localhost:9092",
                 new KafkaProperties.SchemaRegistry("http://localhost:8081", "", ""),
                 new KafkaProperties.Security("SASL_SSL", "PLAIN", "", ""),
-                new KafkaProperties.Settings("all", "lz4", false)
+                new KafkaProperties.Settings("lz4", false)
             )
         );
 
