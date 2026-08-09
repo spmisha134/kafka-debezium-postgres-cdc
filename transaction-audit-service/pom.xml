@@ -28,7 +28,7 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
-		<confluent.version>8.0.0</confluent.version>
+		<confluent.version>8.3.1</confluent.version>
 	</properties>
 	<repositories>
 		<repository>
